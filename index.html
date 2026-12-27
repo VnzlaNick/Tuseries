@@ -1,234 +1,331 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141414">
-  <title>Inicio — MundoIA</title>
+  <title>Catálogo de series</title>
+
   <style>
     :root {
       color-scheme: dark;
-      font-family: Arial, sans-serif;
-      background: #141414;
-      color: #f5f5f5;
+      font-family: system-ui, sans-serif;
+      background: #10121b;
+      color: #f4f4f7;
     }
 
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    button, input { font: inherit; }
-    button, a { -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+    }
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 2;
+    body {
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .site-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 14px 18px;
-      background: #0d0d0d;
-      border-bottom: 1px solid #333;
+      gap: 1rem;
+      padding: 1rem 5vw;
+      background: #191c28;
+      border-bottom: 1px solid #303344;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-    .brand-icon {
-      display: grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 7px;
-      background: #b9090b;
+    .brand {
+      margin: 0;
+      font-size: 1.25rem;
     }
 
-    .header-actions { display: flex; align-items: center; gap: 10px; }
-    .badge { color: #bbb; font-size: 12px; }
-    .button {
-      border: 0;
-      border-radius: 7px;
-      padding: 10px 14px;
-      color: white;
-      background: #b9090b;
-      cursor: pointer;
+    .header-actions,
+    .auth-actions,
+    .filters {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
     }
-    .button:hover { background: #e50914; }
-    .button.secondary { background: #303030; }
 
-    main { max-width: 1000px; margin: auto; padding: 20px 16px 90px; }
-    .filters, .search, .section { margin-bottom: 24px; }
-    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .access-badge,
+    .chip {
+      border: 1px solid #44485a;
+      border-radius: 999px;
+      padding: 0.45rem 0.8rem;
+      color: #d8d9e2;
+    }
 
     .chip {
-      flex: 0 0 auto;
-      padding: 8px 14px;
-      color: #ddd;
-      background: #242424;
-      border: 1px solid #383838;
-      border-radius: 999px;
-      cursor: pointer;
+      background: transparent;
     }
-    .chip.active { color: #141414; background: #f5f5f5; }
 
-    .search input, .auth-form input {
+    .chip.active {
+      background: #a7f3d0;
+      border-color: #a7f3d0;
+      color: #14221d;
+    }
+
+    .button {
+      border: 0;
+      border-radius: 0.6rem;
+      padding: 0.7rem 1rem;
+      background: #a7f3d0;
+      color: #14221d;
+      font-weight: 700;
+    }
+
+    .button.secondary {
+      background: #343849;
+      color: #f4f4f7;
+    }
+
+    .button:disabled {
+      cursor: wait;
+      opacity: 0.6;
+    }
+
+    main {
+      width: min(1100px, 90%);
+      margin: 2rem auto;
+    }
+
+    .intro {
+      margin-bottom: 1.5rem;
+    }
+
+    .intro h2 {
+      margin-bottom: 0.4rem;
+    }
+
+    .toolbar {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-input,
+    .auth-form input {
       width: 100%;
-      padding: 12px;
-      color: #f5f5f5;
-      background: #1c1c1c;
-      border: 1px solid #444;
-      border-radius: 7px;
+      border: 1px solid #44485a;
+      border-radius: 0.6rem;
+      padding: 0.8rem 0.9rem;
+      background: #191c28;
+      color: #f4f4f7;
     }
-
-    .hero {
-      min-height: 250px;
-      display: flex;
-      flex-direction: column;
-      justify-content: end;
-      gap: 10px;
-      margin-bottom: 30px;
-      padding: 24px;
-      border: 1px solid #383838;
-      border-radius: 14px;
-      background:
-        linear-gradient(0deg, #0d0d0d 0%, rgba(13,13,13,.82) 38%, transparent 100%),
-        radial-gradient(ellipse at 70% 25%, #7b202b, #252044 45%, #1c1c1c 78%);
-    }
-
-    .hero h1 { margin: 0; font-size: clamp(26px, 6vw, 38px); }
-    .hero p { max-width: 540px; margin: 0; color: #ccc; line-height: 1.5; }
-    .section h2 { margin: 0 0 14px; font-size: 21px; }
 
     .series-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
     }
 
     .series-card {
-      min-width: 0;
       padding: 0;
+      overflow: hidden;
+      border: 1px solid #303344;
+      border-radius: 0.8rem;
+      background: #191c28;
       color: inherit;
       text-align: left;
-      background: transparent;
-      border: 0;
-      cursor: pointer;
+    }
+
+    .series-card:hover {
+      border-color: #a7f3d0;
+      transform: translateY(-2px);
     }
 
     .poster {
-      position: relative;
       display: flex;
-      align-items: end;
-      min-height: 205px;
-      padding: 10px;
-      overflow: hidden;
-      border: 1px solid #383838;
-      border-radius: 10px;
-      background: linear-gradient(145deg, var(--c1), var(--c2) 60%, #171717);
-      transition: border-color .15s, transform .15s;
+      min-height: 230px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1rem;
+      background: linear-gradient(145deg, var(--c1), var(--c2));
     }
 
-    .series-card:hover .poster { border-color: #e50914; transform: translateY(-2px); }
-    .poster-title { font-size: 16px; font-weight: 700; text-shadow: 0 1px 5px #000; }
     .poster-meta {
-      position: absolute;
-      top: 9px;
-      right: 9px;
-      padding: 5px 7px;
+      align-self: flex-start;
       border-radius: 999px;
-      background: rgba(0, 0, 0, .65);
-      font-size: 12px;
+      padding: 0.25rem 0.5rem;
+      background: #10121baa;
+      font-size: 0.75rem;
     }
-    .series-name { margin: 8px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    #message { min-height: 20px; color: #ffb86c; font-size: 14px; }
+    .poster-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
 
-    .modal[hidden] { display: none; }
+    .series-name {
+      display: block;
+      padding: 0.85rem 1rem;
+    }
+
+    .hint,
+    #message {
+      color: #b8bac8;
+    }
+
     .modal {
       position: fixed;
+      z-index: 10;
       inset: 0;
-      z-index: 5;
       display: grid;
       place-items: center;
-      padding: 16px;
-      background: rgba(0, 0, 0, .78);
+      padding: 1rem;
+      background: #0009;
     }
-    .modal-content {
-      width: min(100%, 420px);
-      padding: 22px;
-      border: 1px solid #444;
-      border-radius: 12px;
-      background: #1c1c1c;
-    }
-    .modal-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .modal-heading h2 { margin: 0; font-size: 20px; }
-    .auth-form { display: grid; gap: 12px; margin-top: 18px; }
-    .auth-actions { display: grid; gap: 9px; }
-    .hint { color: #bbb; font-size: 13px; line-height: 1.5; }
-    .close-button { color: #eee; background: transparent; border: 0; font-size: 22px; cursor: pointer; }
 
-    @media (max-width: 480px) {
-      .series-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .poster { min-height: 190px; }
+    .modal[hidden] {
+      display: none;
+    }
+
+    .modal-content {
+      width: min(440px, 100%);
+      border: 1px solid #44485a;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      background: #191c28;
+      box-shadow: 0 1rem 4rem #0008;
+    }
+
+    .modal-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .modal-heading h2 {
+      margin: 0;
+    }
+
+    .close-button {
+      border: 0;
+      background: transparent;
+      color: #f4f4f7;
+      font-size: 1.8rem;
+    }
+
+    .auth-form {
+      display: grid;
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .auth-actions > * {
+      flex: 1;
+    }
+
+    @media (max-width: 550px) {
+      .site-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
     }
   </style>
 </head>
 
 <body>
-  <header>
-    <div class="brand">
-      <span class="brand-icon" aria-hidden="true">IA</span>
-      <span>MundoIA</span>
-    </div>
+  <header class="site-header">
+    <h1 class="brand">Mi catálogo</h1>
+
     <div class="header-actions">
-      <span id="accessBadge" class="badge" role="status">Solo catálogo</span>
+      <span id="accessBadge" class="access-badge">Solo catálogo</span>
       <button id="authButton" class="button" type="button">Entrar</button>
     </div>
   </header>
 
   <main>
-    <nav id="filters" class="filters" aria-label="Filtrar por género">
-      <button class="chip active" type="button" data-genre="all">Todas</button>
-      <button class="chip" type="button" data-genre="Ciencia ficción">Ciencia ficción</button>
-      <button class="chip" type="button" data-genre="Fantasía">Fantasía</button>
-      <button class="chip" type="button" data-genre="Aventura">Aventura</button>
-    </nav>
-
-    <label class="search">
-      <span class="sr-only">Buscar serie</span>
-      <input id="searchInput" type="search" placeholder="Buscar series animadas...">
-    </label>
-
-    <section class="hero">
-      <span>DESTACADA · 4 CAPÍTULOS</span>
-      <h1>Crónicas de Neón</h1>
-      <p>Ciencia ficción · Un mensajero descubre la señal oculta bajo la ciudad flotante.</p>
-      <button class="button open-series" type="button" data-series="Crónicas de Neón">Abrir serie</button>
+    <section class="intro">
+      <h2>Series disponibles</h2>
+      <p class="hint">Inicia sesión para abrir los capítulos.</p>
     </section>
 
-    <section class="section">
-      <h2>Populares en AniCuadro</h2>
-      <div id="seriesGrid" class="series-grid"></div>
+    <section class="toolbar" aria-label="Filtros del catálogo">
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="Buscar una serie…"
+        aria-label="Buscar una serie"
+      >
+
+      <div id="filters" class="filters">
+        <button class="chip active" type="button" data-genre="all">Todas</button>
+        <button class="chip" type="button" data-genre="Ciencia ficción">Ciencia ficción</button>
+        <button class="chip" type="button" data-genre="Fantasía">Fantasía</button>
+        <button class="chip" type="button" data-genre="Aventura">Aventura</button>
+      </div>
     </section>
 
     <p id="message" role="status" aria-live="polite"></p>
+    <section id="seriesGrid" class="series-grid" aria-label="Series"></section>
   </main>
 
   <div id="authModal" class="modal" hidden>
-    <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <section
+      class="modal-content"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
       <div class="modal-heading">
         <h2 id="modalTitle">Iniciar sesión</h2>
-        <button id="closeModal" class="close-button" type="button" aria-label="Cerrar">×</button>
+        <button
+          id="closeModal"
+          class="close-button"
+          type="button"
+          aria-label="Cerrar"
+        >×</button>
       </div>
 
-      <p class="hint">Inicia sesión para abrir los capítulos. Si todavía no tienes cuenta, puedes crearla aquí.</p>
+      <p class="hint">
+        Inicia sesión para abrir los capítulos. Si todavía no tienes cuenta,
+        puedes crearla aquí.
+      </p>
 
       <form id="authForm" class="auth-form">
-        <input id="email" type="email" autocomplete="email" placeholder="Correo electrónico" required>
-        <input id="password" type="password" autocomplete="current-password" placeholder="Contraseña" minlength="6" required>
+        <label for="email">Correo electrónico</label>
+        <input
+          id="email"
+          type="email"
+          autocomplete="email"
+          placeholder="Correo electrónico"
+          required
+        >
+
+        <label for="password">Contraseña</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Contraseña"
+          minlength="6"
+          required
+        >
+
         <div class="auth-actions">
           <button class="button" type="submit">Entrar</button>
-          <button id="signUpButton" class="button secondary" type="button">Crear cuenta</button>
+          <button id="signUpButton" class="button secondary" type="button">
+            Crear cuenta
+          </button>
         </div>
       </form>
+
       <p id="authMessage" class="hint" role="status" aria-live="polite"></p>
     </section>
   </div>
@@ -253,9 +350,12 @@
     const authForm = document.querySelector('#authForm');
     const emailInput = document.querySelector('#email');
     const passwordInput = document.querySelector('#password');
+    const signUpButton = document.querySelector('#signUpButton');
+    const authButton = document.querySelector('#authButton');
 
     let activeGenre = 'all';
     let currentSession = null;
+    let pendingSeriesTitle = '';
 
     function renderSeries() {
       const query = searchInput.value.trim().toLocaleLowerCase('es');
@@ -293,6 +393,198 @@
 
         poster.append(count, posterTitle);
         card.append(poster, name);
+        grid.append(card);
+      }
+
+      message.textContent = visibleSeries.length === 0
+        ? 'No se encontraron series con esos filtros.'
+        : '';
+    }
+
+    function updateAuthUI(session) {
+      currentSession = session;
+
+      if (session?.user) {
+        authButton.textContent = 'Salir';
+        document.querySelector('#accessBadge').textContent = 'Sesión iniciada';
+      } else {
+        authButton.textContent = 'Entrar';
+        document.querySelector('#accessBadge').textContent = 'Solo catálogo';
+      }
+    }
+
+    function openAuthModal(seriesTitle = '') {
+      pendingSeriesTitle = seriesTitle;
+      authMessage.textContent = seriesTitle
+        ? `Inicia sesión para abrir “${seriesTitle}”.`
+        : '';
+
+      authModal.hidden = false;
+      emailInput.focus();
+    }
+
+    function finishAuthentication(session) {
+      updateAuthUI(session);
+      authModal.hidden = true;
+      authMessage.textContent = '';
+
+      if (pendingSeriesTitle) {
+        const destination =
+          `./serie-capitulos/SerieCapitulos.html?serie=${encodeURIComponent(pendingSeriesTitle)}`;
+        window.location.href = destination;
+        return;
+      }
+
+      authForm.reset();
+    }
+
+    document.querySelector('#filters').addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-genre]');
+      if (!chip) return;
+
+      activeGenre = chip.dataset.genre;
+
+      document.querySelectorAll('.chip').forEach((item) => {
+        item.classList.toggle('active', item === chip);
+      });
+
+      renderSeries();
+    });
+
+    searchInput.addEventListener('input', renderSeries);
+
+    document.addEventListener('click', (event) => {
+      const seriesButton = event.target.closest('.open-series');
+      if (!seriesButton) return;
+
+      if (!currentSession?.user) {
+        openAuthModal(seriesButton.dataset.series);
+        return;
+      }
+
+      const destination =
+        `./serie-capitulos/SerieCapitulos.html?serie=${encodeURIComponent(seriesButton.dataset.series)}`;
+      window.location.href = destination;
+    });
+
+    authButton.addEventListener('click', async () => {
+      if (!currentSession?.user) {
+        openAuthModal();
+        return;
+      }
+
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        message.textContent = error.message;
+      }
+    });
+
+    document.querySelector('#closeModal').addEventListener('click', () => {
+      authModal.hidden = true;
+      authMessage.textContent = '';
+      pendingSeriesTitle = '';
+    });
+
+    authModal.addEventListener('click', (event) => {
+      if (event.target === authModal) {
+        authModal.hidden = true;
+        authMessage.textContent = '';
+        pendingSeriesTitle = '';
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !authModal.hidden) {
+        authModal.hidden = true;
+        authMessage.textContent = '';
+        pendingSeriesTitle = '';
+      }
+    });
+
+    authForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const submitButton = authForm.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      authMessage.textContent = 'Iniciando sesión…';
+
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: emailInput.value.trim(),
+          password: passwordInput.value,
+        });
+
+        if (error) {
+          authMessage.textContent = error.message;
+          return;
+        }
+
+        finishAuthentication(data.session);
+      } catch (error) {
+        console.error(error);
+        authMessage.textContent =
+          'No se pudo conectar. Revisa la configuración e inténtalo de nuevo.';
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+
+    signUpButton.addEventListener('click', async () => {
+      if (!authForm.reportValidity()) return;
+
+      signUpButton.disabled = true;
+      authMessage.textContent = 'Creando cuenta…';
+
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: emailInput.value.trim(),
+          password: passwordInput.value,
+        });
+
+        if (error) {
+          authMessage.textContent = error.message;
+          return;
+        }
+
+        if (data.session) {
+          finishAuthentication(data.session);
+        } else {
+          authMessage.textContent =
+            'Cuenta creada. Revisa tu correo para confirmar el registro.';
+        }
+      } catch (error) {
+        console.error(error);
+        authMessage.textContent =
+          'No se pudo crear la cuenta. Revisa la configuración e inténtalo de nuevo.';
+      } finally {
+        signUpButton.disabled = false;
+      }
+    });
+
+    try {
+      const { data: sessionData, error } = await supabase.auth.getSession();
+
+      if (error) {
+        console.error(error);
+        message.textContent = 'No se pudo comprobar la sesión.';
+      } else {
+        updateAuthUI(sessionData.session);
+      }
+    } catch (error) {
+      console.error(error);
+      message.textContent =
+        'No se pudo conectar con Supabase. Revisa conexion.js.';
+    }
+
+    supabase.auth.onAuthStateChange((_event, session) => {
+      updateAuthUI(session);
+    });
+
+    renderSeries();
+  </script>
+</body>
+</html>);
         grid.append(card);
       }
 
